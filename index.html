@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Word Chain Game</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #1e1e2f, #2d2d44);
+        font-family: Arial, sans-serif;
+        color: #fff;
+      }
+
+      .game-container {
+        background: #2a2a3b;
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        text-align: center;
+        max-width: 400px;
+        width: 90%;
+        margin: 0 1rem;
+      }
+
+      h1 {
+        margin-bottom: 1.5rem;
+        color: #ffcc70;
+      }
+
+      #text {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #ff6b6b;
+        margin: 1rem 0;
+      }
+
+      #typed {
+        font-size: 1.5rem;
+        color: #70ff85;
+        margin: 1rem 0;
+      }
+
+      input {
+        width: 100%;
+        padding: 0.8rem;
+        font-size: 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        outline: none;
+        margin-top: 1rem;
+        box-sizing: border-box;
+      }
+
+      #err {
+        margin-top: 1rem;
+        font-weight: bold;
+        color: #ffb347;
+      }
+
+      #point {
+        margin-top: 0;
+        font-size: 1.2rem;
+        font-weight: bold;
+        background: #3b3b52;
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        color: #70a9ff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game-container">
+      <h1>Word Chain</h1>
+      <p>AI Word:</p>
+      <p id="text"></p>
+      <p>You Typed:</p>
+      <p id="typed">—</p>
+      <input type="text" placeholder="Type your word and press Space" />
+      <p id="err"></p>
+      <p>Score:</p>
+      <p id="point">0</p>
+    </div>
+
+    <script type="module">
+      import { faker } from "https://esm.sh/@faker-js/faker";
+
+      let word = faker.word.sample();
+      let typed = [];
+      let point = 0;
+      let dictionary = [];
+
+      fetch("words.txt")
+        .then((res) => res.text())
+        .then((text) => {
+          dictionary = text.split("\n").map((w) => w.trim().toLowerCase());
+        });
+
+      document.getElementById("text").innerHTML = word;
+
+      document.querySelector("input").addEventListener("keydown", (e) => {
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("err").innerHTML = "";
+          let value = e.target.value.trim();
+          e.target.value = "";
+
+          if (!value) return;
+
+          if (typed.includes(value)) {
+            document.getElementById("err").innerHTML = `${value} already typed`;
+            return;
+          }
+
+          if (!dictionary.includes(value.toLowerCase())) {
+            document.getElementById(
+              "err"
+            ).innerHTML = `${value} is not a valid word`;
+            return;
+          }
+
+          if (value[0].toLowerCase() === word[word.length - 1].toLowerCase()) {
+            document.getElementById("typed").innerHTML = value;
+            typed.push(value);
+            point++;
+            document.getElementById("point").innerHTML = point;
+            document.getElementById("err").innerHTML = "";
+
+            let i = 0;
+            while (i <= 1000) {
+              i++;
+              word = faker.word.sample();
+              if (
+                word[0].toLowerCase() ===
+                  value[value.length - 1].toLowerCase() &&
+                !typed.includes(word)
+              ) {
+                break;
+              }
+            }
+
+            document.getElementById("text").innerHTML = `${word}`;
+            if (i > 1000) {
+              document.getElementById("err").innerHTML = `YOU WIN 🎉`;
+              return;
+            }
+            typed.push(word);
+          } else {
+            document.getElementById(
+              "err"
+            ).innerHTML = `The word must start with "${word[word.length - 1]}"`;
+            return;
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
